@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Маруся полуфабрикаты</title>
+    <!-- Telegram WebApp SDK -->
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        :root {
+            --tg-theme-bg-color: #ffffff;
+            --tg-theme-text-color: #2b2b2b;
+            --tg-theme-hint-color: #8c8c8c;
+            --tg-theme-button-color: #e65c00;
+            --tg-theme-button-text-color: #ffffff;
+            --tg-theme-secondary-bg-color: #f7f7f7;
+            --font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: var(--font-family);
+            background-color: var(--tg-theme-secondary-bg-color);
+            color: var(--tg-theme-text-color);
+            padding-bottom: 90px;
+            font-size: 14px;
+        }
+
+        header {
+            background-color: var(--tg-theme-bg-color);
+            padding: 16px 16px 12px 16px;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .brand-logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 12px;
+        }
+
+        .logo-img {
+            width: 32px;
+            height: 32px;
+            background-color: var(--tg-theme-button-color);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        .brand-title {
+            font-size: 18px;
+            font-weight: 700;
+        }
+
+        .brand-subtitle {
+            font-size: 11px;
+            color: var(--tg-theme-hint-color);
+            margin-top: 1px;
+        }
+
+        .category-scroll {
+            display: flex;
+            gap: 8px;
+            overflow-x: auto;
+            scrollbar-width: none;
+            padding-bottom: 4px;
+        }
+        .category-scroll::-webkit-scrollbar { display: none; }
+
+        .category-btn {
+            background-color: var(--tg-theme-secondary-bg-color);
+            border: none;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 13px;
+            color: var(--tg-theme-text-color);
+            white-space: nowrap;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .category-btn.active {
+            background-color: var(--tg-theme-button-color);
+            color: var(--tg-theme-button-text-color);
+        }
+
+        .menu-grid {
+            padding: 12px;
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        .product-card {
+            background-color: var(--tg-theme-bg-color);
+            border-radius: 12px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .product-image {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background-color: #eee;
+        }
+
+        .product-info {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+        }
+
+        .product-title {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .product-weight {
+            font-size: 12px;
+            color: var(--tg-theme-hint-color);
+            margin-bottom: 6px;
+        }
+
+        .product-ingredients {
+            font-size: 11px;
+            color: var(--tg-theme-hint-color);
+            line-height: 1.4;
+            margin-bottom: 12px;
+            flex-grow: 1;
+        }
+
+        .product-action {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .product-price {
+            font-size: 16px;
+            font-weight: 700;
+            color: var(--tg-theme-button-color);
+        }
+
+        .add-btn, .quantity-control {
+            border: none;
+            background-color: var(--tg-theme-button-color);
+            color: var(--tg-theme-button-text-color);
+            padding: 8px 16px;
+            border-radius: 8px;
+            font-weight: 600;
+            font-size: 13px;
+            cursor: pointer;
+        }
+
+        .quantity-control {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 6px 12px;
+        }
+
+        .quantity-btn {
+            background: none;
+            border: none;
+            color: white;
+            font-weight: bold;
+            font-size: 16px;
+            width: 20px;
+            cursor: pointer;
+        }
+
+        .cart-bar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            background-color: var(--tg-theme-bg-color);
+            padding: 16px;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.08);
+            display: none;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 101;
+        }
+
+        .cart-info {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cart-title {
+            font-weight: 700;
+            font-size: 15px;
+        }
+
+        .cart-subtitle {
+            font-size: 12px;
+            color: var(--tg-theme-hint-color);
+        }
+
+        .checkout-btn {
+            background-color: var(--tg-theme-button-color);
+            color: var(--tg-theme-button-text-color);
+            border: none;
+            padding: 12px 24px;
+            border-radius: 10px;
+            font-weight: 700;
+            font-size: 14px;
+            cursor: pointer;
+        }
+
+        /* Окно Оформления заказа */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: var(--tg-theme-secondary-bg-color);
+            z-index: 200;
+            display: none;
+            overflow-y: auto;
+            padding: 16px;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 24px;
+            color: var(--tg-theme-text-color);
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+            background-color: var(--tg-theme-bg-color);
+            padding: 16px;
+            border-radius: 12px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid rgba(0,0,0,0.1);
+            border-radius: 8px;
+            background-color: var(--tg-theme-secondary-bg-color);
+            color: var(--tg-theme-text-color);
+            font-size: 14px;
+        }
+
+        .radio-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 8px;
+        }
+
+        .radio-btn {
+            flex: 1;
+            padding: 12px;
+            border: 1px solid rgba(0,0,0,0.1);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            font-weight: 600;
+            background-color: var(--tg-theme-bg-color);
+        }
+
+        .radio-btn.active {
+            border-color: var(--tg-theme-button-color);
+            background-color: rgba(230, 92, 0, 0.05);
+            color: var(--tg-theme-button-color);
+        }
+
+        .order-summary {
+            background-color: var(--tg-theme-bg-color);
+            padding: 16px;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+
+        .summary-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 8px;
+            font-size: 13px;
+        }
+
+        .summary-row.total {
+            font-size: 16px;
+            font-weight: 700;
+            margin-top: 12px;
+            padding-top: 12px;
+            border-top: 1px dashed rgba(0,0,0,0.1);
+        }
+
+        .submit-btn {
+            width: 100%;
+            background-color: var(--tg-theme-button-color);
+            color: var(--tg-theme-button-text-color);
+            border: none;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 15px;
+            font-weight: 700;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand-logo">
+            <div class="logo-img">M</div>
+            <div>
+                <h1 class="brand-title">Маруся</h1>
+                <p class="brand-subtitle">домашние полуфабрикаты</p>
+            </div>
+        </div>
+        <div class="category-scroll">
+            <button class="category-btn active" onclick="filterCategory('все')">Все</button>
+            <button class="category-btn" onclick="filterCategory('пельмени')">Пельмени</button>
+            <button class="category-btn" onclick="filterCategory('вареники')">Вареники</button>
+        </div>
+    </header>
+
+    <main class="menu-grid" id="menu"></main>
+
+    <div class="cart-bar" id="cartBar">
+        <div class="cart-info">
+            <span class="cart-title" id="cartTotalSum">0 ₽</span>
+            <span class="cart-subtitle" id="cartCount">0 товаров</span>
+        </div>
+        <button class="checkout-btn" onclick="openOrderModal()">Оформить заказ</button>
+    </div>
+
+    <!-- Модальное окно оформления -->
+    <div class="modal" id="orderModal">
+        <div class="modal-header">
+            <h2>Оформление заказа</h2>
+            <button class="close-modal" onclick="closeOrderModal()">✕</button>
+        </div>
+
+        <div class="form-group">
+            <label>Имя и фамилия</label>
+            <input type="text" id="custName" placeholder="Введите ваше имя" required>
+        </div>
+
+        <div class="form-group">
+            <label>Номер телефона</label>
+            <input type="tel" id="custPhone" value="+7" placeholder="+7 (___) ___-__-__" required>
+        </div>
+
+        <div class="form-group">
+            <label>Способ получения</label>
+            <div class="radio-group">
+                <div class="radio-btn active" id="btnSelf" onclick="setDelivery('samovyvoz')">Самовывоз (0 ₽)</div>
+                <div class="radio-btn" id="btnDeliv" onclick="setDelivery('dostavka')">Доставка (200 ₽)</div>
+            </div>
+        </div>
+
+        <div class="form-group" id="addressBlock" style="display: none;">
+            <label>Адрес доставки</label>
+            <textarea id="custAddress" rows="2" placeholder="Улица, дом, квартира, подъезд"></textarea>
+        </div>
+
+        <div class="form-group">
+            <label>Способ оплаты</label>
+            <select id="custPay">
+                <option value="при получении">При получении (наличными или картой)</option>
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label>Комментарий к заказу (необязательно)</label>
+            <textarea id="custComm" rows="2" placeholder="Особые пожелания или время доставки"></textarea>
+        </div>
+
+        <div class="order-summary">
+            <div class="summary-row"><span>Товары</span><span id="sumGoods">0 ₽</span></div>
+            <div class="summary-row"><span>Доставка</span><span id="sumDeliv">0 ₽</span></div>
+            <div class="summary-row total"><span>Итого к оплате</span><span id="sumTotal">0 ₽</span></div>
+        </div>
+
+        <button class="submit-btn" id="submitBtn" onclick="submitOrder()">Отправить заказ</button>
+    </div>
+
+    <script>
+        const tg = window.Telegram?.WebApp;
+        if (tg) {
+            tg.expand();
+            tg.ready();
+        }
+
+        // Данные позиций «Маруся» с картинками
+        const products = [
+            { id: 1, title: 'Вареники с картошкой и жареным луком', weight: '800гр', ing: 'картофель, лук жареный, специи, мука.', category: 'вареники', price: 400, img: 'https://images.unsplash.com/photo-66df65cb?' },
+            { id: 2, title: 'Вареники с квашеной капустой и картошкой', weight: '500гр', ing: 'капуста квашеная, специи. Тесто: мука пшеничная в/с, соль, вода.', category: 'вареники', price: 350, img: 'https://images.unsplash.com/photo-66df65cc?' },
+            { id: 3, title: 'Пельмени «Отборные»', weight: '500гр', ing: 'мясо свинины, мясо говядины, шпик свиной, говяжий, св.лук, чеснок, перец чёрный молотый. Тесто: мука пшеничная в/с, соль, вода.', category: 'пельмени', price: 500, img: 'https://images.unsplash.com/photo-66df65cd?' },
+            { id: 4, title: 'Пельмени «Особые»', weight: '500гр', ing: 'мясо телятины, шпик говяжий, свежий лук, чеснок, перец чёрный молотый, соль. Тесто: мука пшеничная в/с, соль, вода.', category: 'пельмени', price: 550, img: 'https://images.unsplash.com/photo-66df65ce?' },
+            { id: 5, title: 'Вареники с шампиньонами и картошкой', weight: '500гр', ing: 'картофель, свежие шампиньоны, лук. Тесто: мука пшеничная в/с, соль, вода.', category: 'вареники', price: 380, img: 'https://images.unsplash.com/photo-66df65cf?' },
+            { id: 6, title: 'Пельмени «Богатырские»', weight: '500гр', ing: 'мясо свинины, мясо говядины, шпик свиной, св.лук, чеснок, перец чёрный молотый. Тесто: мука пшеничная в/с, соль, вода.', category: 'пельмени', price: 500, img: 'https://images.unsplash.com/photo-66df65d0?' },
+            { id: 7, title: 'Вареники с творогом и маком', weight: '500гр', ing: 'творог 5%, сахар, ванилин, мак. Тесто: мука пшеничная в/с, соль, вода.', category: 'вареники', price: 420, img: 'https://images.unsplash.com/photo-66df65d1?' },
+            { id: 8, title: 'Пельмени со свежим шпинатом и курицей', weight: '500гр', ing: 'курица, свежий шпинат, свежий лук, чеснок, перец чёрный молотый. Тесто: мука пшеничная в/с, соль, вода.', category: 'пельмени', price: 480, img: 'https://images.unsplash.com/photo-66df65d2?' }
+        ];
+
+        let cart = {};
+        let currentCategory = 'все';
+        let deliveryMethod = 'samovyvoz'; // samovyvoz | dostavka
+        const deliveryCost = 200;
+
+        function initMenu() {
+            const menuEl = document.getElementById('menu');
+            menuEl.innerHTML = '';
+
+            const filtered = currentCategory === 'все' 
+                ? products 
+                : products.filter(p => p.category === currentCategory);
+
+            filtered.forEach(p => {
+                const count = cart[p.id] || 0;
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-info">
+                        <div class="product-title">${p.title}</div>
+                        <div class="product-weight">${p.weight}</div>
+                        <div class="product-ingredients">${p.ing}</div>
+                        <div class="product-action">
+                            <span class="product-price">${p.price} ₽</span>
+                            ${count === 0 
+                                ? `<button class="add-btn" onclick="addToCart(${p.id})">+ Добавить</button>`
+                                : `<div class="quantity-control">
+                                    <button class="quantity-btn" onclick="changeQty(${p.id}, -1)">−</button>
+                                    <span>${count}</span>
+                                    <button class="quantity-btn" onclick="changeQty(${p.id}, 1)">+</button>
+                                   </div>`
+                            }
+                        </div>
+                    </div>
+                `;
+                menuEl.appendChild(card);
+            });
+        }
+
+        function filterCategory(cat) {
+            currentCategory = cat;
+            document.querySelectorAll('.category-btn').forEach(btn => {
+                btn.classList.toggle('active', btn.textContent.toLowerCase() === cat);
+            });
+            initMenu();
+        }
+
+        function addToCart(id) {
+            cart[id] = 1;
+            updateCartBar();
+            initMenu();
+        }
+
+        function changeQty(id, delta) {
+            cart[id] = (cart[id] || 0) + delta;
+            if (cart[id] <= 0) delete cart[id];
+            updateCartBar();
+            initMenu();
+        }
+
+       function updateCartBar() {
+            const ids = Object.keys(cart);
+            let totalSum = 0;
+            let totalCount = 0;
+
+            ids.forEach(id => {
+                const p = products.find(prod => prod.id == id);
+                totalSum += p.price * cart[id];
+                totalCount += cart[id];
+            });
+
+            const bar = document.getElementById('cartBar');
+            if (totalCount > 0) {
+                bar.style.display = 'flex';
+                document.getElementById('cartTotalSum').innerText = `${totalSum} ₽`;
+                document.getElementById('cartCount').innerText = `${totalCount} ${pluralize(totalCount)}`;
+            } else {
+                bar.style.display = 'none';
+            }
+        }
+
+        function pluralize(n) {
+            if (n % 10 === 1 && n % 100 !== 11) return 'товар';
+            if ([2, 3, 4].includes(n % 10) && ![12, 13, 14].includes(n % 100)) return 'товара';
+            return 'товаров';
+        }
+
+        function openOrderModal() {
+            document.getElementById('orderModal').style.display = 'block';
+            updateSummary();
+        }
+
+        function closeOrderModal() {
+            document.getElementById('orderModal').style.display = 'none';
+        }
+
+        function setDelivery(method) {
+            deliveryMethod = method;
+            document.getElementById('btnSelf').classList.toggle('active', method === 'samovyvoz');
+            document.getElementById('btnDeliv').classList.toggle('active', method === 'dostavka');
+            document.getElementById('addressBlock').style.display = method === 'dostavka' ? 'block' : 'none';
+            updateSummary();
+        }
+
+        function updateSummary() {
+            let goodsSum = 0;
+            Object.keys(cart).forEach(id => {
+                const p = products.find(prod => prod.id == id);
+                goodsSum += p.price * cart[id];
+            });
+
+            const delivSum = deliveryMethod === 'dostavka' ? deliveryCost : 0;
+            const totalSum = goodsSum + delivSum;
+
+            document.getElementById('sumGoods').innerText = `${goodsSum} ₽`;
+            document.getElementById('sumDeliv').innerText = `${delivSum} ₽`;
+            document.getElementById('sumTotal').innerText = `${totalSum} ₽`;
+        }
+
+        function submitOrder() {
+            const name = document.getElementById('custName').value.trim();
+            const phone = document.getElementById('custPhone').value.trim();
+            const address = document.getElementById('custAddress').value.trim();
+            const pay = document.getElementById('custPay').value;
+            const comm = document.getElementById('custComm').value.trim();
+
+            if (!name || phone.length < 10) {
+                alert('Пожалуйста, введите корректные имя и телефон.');
+                return;
+            }
+
+            if (deliveryMethod === 'dostavka' && !address) {
+                alert('Пожалуйста, введите адрес доставки.');
+                return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerText = 'Отправка...';
+
+            let itemsText = '';
+            let totalSum = 0;
+            Object.keys(cart).forEach(id => {
+                const p = products.find(prod => prod.id == id);
+                itemsText += `🔸 ${p.title} (${p.weight}) — ${cart[id]} шт.\n`;
+                totalSum += p.price * cart[id];
+            });
+
+            const delivSum = deliveryMethod === 'dostavka' ? deliveryCost : 0;
+            const finalTotal = totalSum + delivSum;
+
+            const message = `🔔 *Новый заказ! «Маруся»*\n` +
+                            `👤 Клиент: ${name}\n` +
+                            `📞 Телефон: ${phone}\n\n` +
+                            `📦 Состав заказа:\n${itemsText}\n` +
+                            `🚚 Получение: ${deliveryMethod === 'samovyvoz' ? 'Самовывоз' : 'Доставка'}\n` +
+                            (deliveryMethod === 'dostavka' ? `📍 Адрес: ${address}\n` : '') +
+                            `💳 Оплата: ${pay}\n` +
+                            (comm ? `💬 Комментарий: ${comm}\n` : '') +
+                            `💵 Итог: *${finalTotal} ₽*`;
+
+           // Вставьте ваш API-ключ из раздела Настройки -> API в Salebot
+            const salebotApiKey = '8794dd07e89fe851d7bdd23a429dc82d';
+            const userId = tg?.initDataUnsafe?.user?.id || '777000111';
+
+            fetch(`https://chatter.salebot.pro/api/${salebotApiKey}/callback`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    message: 'order_from_miniapp',
+                    client_id: String(userId),
+                    order_text: message,
+                    cust_name: name,
+                    cust_phone: phone,
+                    cust_total: finalTotal
+                })
+            })
+            .then(res => {
+                if (res.ok) {
+                    alert('Заказ успешно создан! Наш менеджер свяжется с вами.');
+                    cart = {};
+                    updateCartBar();
+                    initMenu();
+                    closeOrderModal();
+                    if (tg) tg.close();
+                } else {
+                    alert('Не удалось отправить заказ. Попробуйте ещё раз.');
+                }
+            })
+            .catch(() => alert('Ошибка соединения. Проверьте интернет.'))
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerText = 'Отправить заказ';
+            });
+        }
+
+        initMenu();
+    </script>
+</body>
+</html>
