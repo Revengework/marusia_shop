@@ -600,35 +600,31 @@
                             `💵 Итог: *${finalTotal} ₽*`;
 
            // Вставьте ваш API-ключ из раздела Настройки -> API в Salebot
-            const salebotApiKey = '8794dd07e89fe851d7bdd23a429dc82d';
-        const userId = tg?.initDataUnsafe?.user?.id || '777000111';
+          const botToken = '9170544815:AAHxXZpVfNfNHTPv8Y7KoYiN_mRVEVNybE0';
+         const chatId = '-1005644584075';
 
-        const params = new URLSearchParams({
-            message: 'order_from_miniapp',
-            client_id: String(userId),
-            order_text: message,
-            cust_name: name,
-            cust_phone: phone,
-            cust_total: String(finalTotal)
-        });
+         const params = new URLSearchParams({
+             chat_id: chatId,
+             text: message
+         });
 
-        fetch(`https://chatter.salebot.pro/api/${salebotApiKey}/callback?${params.toString()}`, {
-            method: 'GET',
-            mode: 'no-cors'
-        })
-        .then(() => {
-            alert('Заказ успешно создан! Наш менеджер свяжется с вами.');
-            cart = {};
-            updateCartBar();
-            initMenu();
-            closeOrderModal();
-            if (tg) tg.close();
-        })
-        .catch(() => alert('Ошибка соединения. Проверьте интернет.'))
-        .finally(() => {
-                btn.disabled = false;
-                btn.innerText = 'Отправить заказ';
-            });
+         fetch(`https://api.telegram.org/bot${botToken}/sendMessage?${params.toString()}`, {
+             method: 'GET',
+             mode: 'no-cors'
+         })
+         .then(() => {
+             alert('Заказ успешно создан! Наш менеджер свяжется с вами.');
+             cart = {};
+             updateCartBar();
+             initMenu();
+             closeOrderModal();
+             if (tg) tg.close();
+         })
+         .catch(() => alert('Ошибка соединения. Проверьте интернет.'))
+         .finally(() => {
+             btn.disabled = false;
+             btn.innerText = 'Отправить заказ';
+         });
         }
 
         initMenu();
