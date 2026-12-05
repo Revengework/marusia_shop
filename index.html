@@ -626,6 +626,12 @@
         })
         .catch(() => alert('Ошибка соединения. Проверьте интернет.'))
         .finally(() => {
-            btn.disabled = false;
-            btn.innerText = 'Отправить заказ';
-        });
+                btn.disabled = false;
+                btn.innerText = 'Отправить заказ';
+            });
+        }
+
+        initMenu();
+    </script>
+</body>
+</html>
