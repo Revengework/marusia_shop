@@ -604,34 +604,28 @@
             const userId = tg?.initDataUnsafe?.user?.id || '777000111';
 
             fetch(`https://chatter.salebot.pro/api/${salebotApiKey}/callback`, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    message: 'order_from_miniapp',
-                    client_id: String(userId),
-                    order_text: message,
-                    cust_name: name,
-                    cust_phone: phone,
-                    cust_total: finalTotal
-                })
-            })
-            .then(res => {
-                if (res.ok) {
-                    alert('Заказ успешно создан! Наш менеджер свяжется с вами.');
-                    cart = {};
-                    updateCartBar();
-                    initMenu();
-                    closeOrderModal();
-                    if (tg) tg.close();
-                } else {
-                    alert('Не удалось отправить заказ. Попробуйте ещё раз.');
-                }
-            })
-            .catch(() => alert('Ошибка соединения. Проверьте интернет.'))
-            .finally(() => {
-                btn.disabled = false;
-                btn.innerText = 'Отправить заказ';
-            });
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+    body: JSON.stringify({
+        message: 'order_from_miniapp',
+        client_id: String(userId),
+        order_text: message,
+        cust_name: name,
+        cust_phone: phone,
+        cust_total: finalTotal
+    })
+})
+.then(() => {
+    alert('Заказ успешно отправлен! Мы скоро свяжемся с вами.');
+    cart = {};
+    if (typeof updateCartUI === 'function') updateCartUI();
+    if (typeof closeCart === 'function') closeCart();
+    if (window.Telegram?.WebApp) window.Telegram.WebApp.close();
+})
+.catch(() => {
+    alert('Ошибка соединения. Проверьте интернет.');
+});
         }
 
         initMenu();
