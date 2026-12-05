@@ -601,34 +601,31 @@
 
            // Вставьте ваш API-ключ из раздела Настройки -> API в Salebot
             const salebotApiKey = '8794dd07e89fe851d7bdd23a429dc82d';
-            const userId = tg?.initDataUnsafe?.user?.id || '777000111';
+        const userId = tg?.initDataUnsafe?.user?.id || '777000111';
 
-            fetch(`https://chatter.salebot.pro/api/${salebotApiKey}/callback`, {
-    method: 'POST',
-    mode: 'no-cors',
-    headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-    body: JSON.stringify({
-        message: 'order_from_miniapp',
-        client_id: String(userId),
-        order_text: message,
-        cust_name: name,
-        cust_phone: phone,
-        cust_total: finalTotal
-    })
-})
-.then(() => {
-    alert('Заказ успешно отправлен! Мы скоро свяжемся с вами.');
-    cart = {};
-    if (typeof updateCartUI === 'function') updateCartUI();
-    if (typeof closeCart === 'function') closeCart();
-    if (window.Telegram?.WebApp) window.Telegram.WebApp.close();
-})
-.catch(() => {
-    alert('Ошибка соединения. Проверьте интернет.');
-});
-        }
+        const params = new URLSearchParams({
+            message: 'order_from_miniapp',
+            client_id: String(userId),
+            order_text: message,
+            cust_name: name,
+            cust_phone: phone,
+            cust_total: String(finalTotal)
+        });
 
-        initMenu();
-    </script>
-</body>
-</html>
+        fetch(`https://chatter.salebot.pro/api/${salebotApiKey}/callback?${params.toString()}`, {
+            method: 'GET',
+            mode: 'no-cors'
+        })
+        .then(() => {
+            alert('Заказ успешно создан! Наш менеджер свяжется с вами.');
+            cart = {};
+            updateCartBar();
+            initMenu();
+            closeOrderModal();
+            if (tg) tg.close();
+        })
+        .catch(() => alert('Ошибка соединения. Проверьте интернет.'))
+        .finally(() => {
+            btn.disabled = false;
+            btn.innerText = 'Отправить заказ';
+        });
