@@ -646,7 +646,7 @@
             closeOrderModal();
             if (tg) tg.close();
           })
-          .catch(err => alert('Ошибки каналов:\n' + err.message))
+          .catch(() => alert('Ошибка соединения. Проверьте интернет и попробуйте ещё раз.'))
       .finally(() => {
             btn.disabled = false;
             btn.innerText = 'Отправить заказ';
