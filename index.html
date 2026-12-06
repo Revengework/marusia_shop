@@ -612,7 +612,7 @@ async function sendWithTimeout(url, payload, timeoutMs = 5000) {
   try {
     const response = await fetch(url, {
       method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
+      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
       body: JSON.stringify(payload),
       signal: controller.signal
     });
