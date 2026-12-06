@@ -1,14 +1,23 @@
-export default async function handler(req, res) {
-  res.setHeader('Access-Control-Allow-Origin', '*');
-  res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
-  res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+export async function handler(event) {
+  const headers = {
+    'Access-Control-Allow-Origin': '*',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    'Access-Control-Allow-Headers': 'Content-Type',
+  };
 
-  if (req.method === 'OPTIONS') return res.status(200).end();
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
+  if (event.httpMethod === 'OPTIONS') {
+    return { statusCode: 200, headers, body: '' };
+  }
+
+  if (event.httpMethod !== 'POST') {
+    return { statusCode: 405, headers, body: JSON.stringify({ error: 'Method Not Allowed' }) };
+  }
 
   try {
-    const { text } = req.body || {};
-    if (!text) return res.status(400).json({ error: 'Empty message' });
+    const { text } = JSON.parse(event.body || '{}');
+    if (!text) {
+      return { statusCode: 400, headers, body: JSON.stringify({ error: 'Empty message' }) };
+    }
 
     const tgResponse = await fetch(`https://api.telegram.org/bot${process.env.BOT_TOKEN}/sendMessage`, {
       method: 'POST',
@@ -20,8 +29,16 @@ export default async function handler(req, res) {
     });
 
     const result = await tgResponse.json();
-    return res.status(tgResponse.ok ? 200 : 500).json(result);
+    return {
+      statusCode: tgResponse.ok ? 200 : 500,
+      headers,
+      body: JSON.stringify(result),
+    };
   } catch (e) {
-    return res.status(500).json({ error: e.message });
+    return {
+      statusCode: 500,
+      headers,
+      body: JSON.stringify({ error: e.message }),
+    };
   }
 }
