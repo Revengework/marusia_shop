@@ -625,12 +625,16 @@
             });
         }
 
-        function submitOrderWithFallback(orderText, index = 0) {
+       function submitOrderWithFallback(orderText, index = 0, errors = []) {
           if (index >= endpoints.length) {
-            return Promise.reject(new Error('Все каналы недоступны'));
+            return Promise.reject(new Error(errors.join(' | ')));
           }
           return sendWithTimeout(endpoints[index], { text: orderText }, 5000)
-            .catch(() => submitOrderWithFallback(orderText, index + 1));
+            .catch(err => {
+              const tag = index === 0 ? 'Netlify' : 'CF';
+              const msg = err && err.message ? err.message : String(err);
+              return submitOrderWithFallback(orderText, index + 1, [...errors, `${tag}: ${msg}`]);
+            });
         }
 
         submitOrderWithFallback(message)
@@ -642,8 +646,8 @@
             closeOrderModal();
             if (tg) tg.close();
           })
-          .catch(err => alert('Детали ошибки: ' + (err && err.message ? err.message : err)))
-          .finally(() => {
+          .catch(err => alert('Ошибки каналов:\n' + err.message))
+      .finally(() => {
             btn.disabled = false;
             btn.innerText = 'Отправить заказ';
           });
