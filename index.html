@@ -642,7 +642,7 @@
             closeOrderModal();
             if (tg) tg.close();
           })
-          .catch(() => alert('Ошибка соединения. Проверьте интернет.'))
+          .catch(err => alert('Детали ошибки: ' + (err && err.message ? err.message : err)))
           .finally(() => {
             btn.disabled = false;
             btn.innerText = 'Отправить заказ';
