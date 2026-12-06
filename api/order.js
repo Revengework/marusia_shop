@@ -1,22 +1,21 @@
 export async function handler(event) {
   const headers = {
     'Access-Control-Allow-Origin': '*',
-    'Access-Control-Allow-Methods': 'POST, OPTIONS',
-    'Access-Control-Allow-Headers': 'Content-Type',
+    'Access-Control-Allow-Methods': 'POST, GET, OPTIONS',
+    'Access-Control-Allow-Headers': '*',
   };
 
   if (event.httpMethod === 'OPTIONS') {
-    return { statusCode: 200, headers, body: '' };
-  }
-
-  if (event.httpMethod !== 'POST') {
-    return { statusCode: 405, headers, body: JSON.stringify({ error: 'Method Not Allowed' }) };
+    return { statusCode: 200, headers, body: 'ok' };
   }
 
   try {
-    const { text } = JSON.parse(event.body || '{}');
+    const rawBody = event.body || '{}';
+    const data = typeof rawBody === 'string' ? JSON.parse(rawBody) : rawBody;
+    const text = data.text || data.message;
+
     if (!text) {
-      return { statusCode: 400, headers, body: JSON.stringify({ error: 'Empty message' }) };
+      return { statusCode: 400, headers, body: JSON.stringify({ error: 'No text' }) };
     }
 
     const tgResponse = await fetch(`https://api.telegram.org/bot${process.env.BOT_TOKEN}/sendMessage`, {
@@ -25,6 +24,7 @@ export async function handler(event) {
       body: JSON.stringify({
         chat_id: process.env.CHAT_ID,
         text: text,
+        parse_mode: 'Markdown'
       }),
     });
 
