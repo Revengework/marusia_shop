@@ -599,32 +599,27 @@
                             (comm ? `💬 Комментарий: ${comm}\n` : '') +
                             `💵 Итог: *${finalTotal} ₽*`;
 
-           // Вставьте ваш API-ключ из раздела Настройки -> API в Salebot
-          const botToken = '9170544815:AAHxXZpVfNfNHTPv8Y7KoYiN_mRVEVNybE0';
-         const chatId = '-1005644584075';
+         const workerUrl = 'https://marusyaorders.artelomv.workers.dev';
 
-         const params = new URLSearchParams({
-             chat_id: chatId,
-             text: message
-         });
-
-         fetch(`https://api.telegram.org/bot${botToken}/sendMessage?${params.toString()}`, {
-             method: 'GET',
-             mode: 'no-cors'
-         })
-         .then(() => {
-             alert('Заказ успешно создан! Наш менеджер свяжется с вами.');
-             cart = {};
-             updateCartBar();
-             initMenu();
-             closeOrderModal();
-             if (tg) tg.close();
-         })
-         .catch(() => alert('Ошибка соединения. Проверьте интернет.'))
-         .finally(() => {
-             btn.disabled = false;
-             btn.innerText = 'Отправить заказ';
-         });
+            fetch(workerUrl, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ text: message })
+            })
+            .then(res => {
+                if (!res.ok) throw new Error('Ошибка сервера');
+                alert('Заказ успешно создан! Наш менеджер свяжется с вами.');
+                cart = {};
+                updateCartBar();
+                initMenu();
+                closeOrderModal();
+                if (tg) tg.close();
+            })
+            .catch(() => alert('Ошибка соединения. Проверьте интернет.'))
+            .finally(() => {
+                btn.disabled = false;
+                btn.innerText = 'Отправить заказ';
+            });
         }
 
         initMenu();
