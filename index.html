@@ -599,64 +599,54 @@
                             (comm ? `💬 Комментарий: ${comm}\n` : '') +
                             `💵 Итог: *${finalTotal} ₽*`;
 
-         const endpoints = [
-  'https://marusia-shop.netlify.app/.netlify/functions/order', // Основной (РФ без VPN)
-  'https://marusyaorders.artelomv.workers.dev/'                // Резервный (при включённом VPN)
-];
+        const endpoints = [
+          'https://marusia-shop.netlify.app/.netlify/functions/order', // Основной (РФ без VPN)
+          'https://marusyaorders.artelomv.workers.dev/'                // Резервный (при включённом VPN)
+        ];
 
-// Вспомогательная функция отправки с таймаутом 5 секунд
-async function sendWithTimeout(url, payload, timeoutMs = 5000) {
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), timeoutMs);
+        function sendWithTimeout(url, payload, timeoutMs = 5000) {
+          const controller = new AbortController();
+          const timer = setTimeout(() => controller.abort(), timeoutMs);
 
-  try {
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
-      body: JSON.stringify(payload),
-      signal: controller.signal
-    });
-    clearTimeout(timer);
-
-    if (!response.ok) {
-      throw new Error(`HTTP ${response.status}`);
-    }
-    return await response.json();
-  } catch (err) {
-    clearTimeout(timer);
-    throw err;
-  }
-}
-
-// Основная функция перебора каналов
-async function submitOrderWithFallback(orderText) {
-  let lastError = null;
-
-  for (const url of endpoints) {
-    try {
-      const result = await sendWithTimeout(url, { text: orderText }, 5000);
-      return result; // Успешная отправка — выходим из цикла
-    } catch (error) {
-      console.warn(`Канал ${url} недоступен, пробую резервный...`, error);
-      lastError = error;
-    }
-  }
-
-  throw lastError || new Error('Все серверы недоступны');
-}
-            try {
-          await submitOrderWithFallback(message);
-          cart = {};
-          if (typeof updateCart === 'function') updateCart();
-          if (typeof closeCheckout === 'function') closeCheckout();
-          alert('Заказ успешно отправлен! Скоро мы свяжемся с вами.');
-        } catch (e) {
-          alert('Ошибка соединения. Проверьте интернет и попробуйте ещё раз.');
-        } finally {
-          btn.disabled = false;
-          btn.innerText = 'Отправить заказ';
+          return fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=UTF-8' },
+            body: JSON.stringify(payload),
+            signal: controller.signal
+          })
+            .then(res => {
+              clearTimeout(timer);
+              if (!res.ok) throw new Error('HTTP ' + res.status);
+              return res.json();
+            })
+            .catch(err => {
+              clearTimeout(timer);
+              throw err;
+            });
         }
+
+        function submitOrderWithFallback(orderText, index = 0) {
+          if (index >= endpoints.length) {
+            return Promise.reject(new Error('Все каналы недоступны'));
+          }
+          return sendWithTimeout(endpoints[index], { text: orderText }, 5000)
+            .catch(() => submitOrderWithFallback(orderText, index + 1));
         }
+
+        submitOrderWithFallback(message)
+          .then(() => {
+            alert('Заказ успешно создан! Наш менеджер свяжется с вами.');
+            cart = {};
+            updateCartBar();
+            initMenu();
+            closeOrderModal();
+            if (tg) tg.close();
+          })
+          .catch(() => alert('Ошибка соединения. Проверьте интернет.'))
+          .finally(() => {
+            btn.disabled = false;
+            btn.innerText = 'Отправить заказ';
+          });
 
         initMenu();
     </script>
