@@ -599,7 +599,7 @@
                             (comm ? `💬 Комментарий: ${comm}\n` : '') +
                             `💵 Итог: *${finalTotal} ₽*`;
 
-         const workerUrl = 'https://marusyaorders.artelomv.workers.dev';
+         const workerUrl = 'https://marusia-shop.netlify.app/.netlify/functions/order';
 
             fetch(workerUrl, {
                 method: 'POST',
